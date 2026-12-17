@@ -54,7 +54,16 @@ details{margin:10px 0}summary{cursor:pointer;color:var(--accent);font-weight:650
 #app button.study-start314{background:#147D78!important;border-color:#147D78!important;color:#fff!important;font-weight:650}
 #app button.study-start314:hover:not(:disabled){background:#106560!important;border-color:#106560!important}
 #app button.study-start314:focus-visible{outline-color:#8ACDC5}
-</style><header><div style="display:flex;align-items:center;gap:10px"><a href="../../?lang=ja" title="통합 메인으로 이동" aria-label="통합 메인으로 이동" onclick="try{localStorage.setItem('studio.activeLang.v1',JSON.stringify('ja'))}catch(e){}" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid currentColor;border-radius:9px;color:inherit;opacity:.72;text-decoration:none;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><button class="brand" onclick="home()">your take<span>.</span> <small lang="ja">日本語</small></button></div><nav><button data-p="Home" onclick="home()">홈</button><button data-p="History" onclick="historyPage()">기록</button><button data-p="Feedback" onclick="feedbackPage()">첨삭</button><button data-p="Expressions" onclick="expressionsPage()">표현집</button><button data-p="Review" onclick="reviewPage()">복습</button><button data-p="Speaking" onclick="speakingPage()">말하기</button><button data-p="Dashboard" onclick="dashboard()">내 일본어</button><button data-p="Settings" onclick="settingsPage()">설정</button></nav></header><main id="app"></main><script>
+</style><style>
+/* Language Studio: shared top-right navigation */
+.studio-nav{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;margin-left:auto;white-space:nowrap}
+.studio-nav select{font:inherit;font-size:14px;font-weight:400;box-sizing:border-box;height:34px;max-width:125px;padding:4px 7px;border:1px solid var(--line,var(--border-color,#dce2ec));border-radius:8px;background:var(--panel2,var(--card-bg,#fff));color:inherit;cursor:pointer}
+.studio-nav .english-portal-link{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;box-sizing:border-box;border:1px solid currentColor;border-radius:9px;color:inherit;opacity:.72;text-decoration:none;margin:0;padding:0;line-height:1;background:transparent}
+.studio-nav .english-portal-link:hover,.studio-nav .english-portal-link:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:2px}
+.studio-nav svg{width:19px;height:19px;display:block;pointer-events:none}
+.english-portal-heading{display:flex;align-items:center;gap:10px;min-width:0}.english-portal-heading h1{flex:1;text-align:left;margin:0}
+@media(max-width:480px){.studio-nav{gap:5px}.studio-nav select{font-size:12px;max-width:105px;padding:3px 5px}.english-portal-heading h1{font-size:clamp(19px,5vw,26px)}}
+</style><style>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}header>nav{grid-column:1/-1;justify-content:flex-start}header>.studio-nav{grid-column:2;grid-row:1}header .brand{white-space:nowrap}header .english-portal-heading{margin:0}</style><header><div style="display:flex;align-items:center;gap:10px"><button class="brand" onclick="home()">your take<span>.</span> <small lang="ja">日本語</small></button></div><div class="studio-nav"><select class="studio-lang-select" aria-label="학습 언어 변경" title="학습 언어 변경"><option value="en">English</option><option value="ja">日本語</option></select><a class="english-portal-link" href="/?lang=ja" title="통합 메인으로 이동" aria-label="통합 메인으로 이동"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a></div><nav><button data-p="Home" onclick="home()">홈</button><button data-p="History" onclick="historyPage()">기록</button><button data-p="Feedback" onclick="feedbackPage()">첨삭</button><button data-p="Expressions" onclick="expressionsPage()">표현집</button><button data-p="Review" onclick="reviewPage()">복습</button><button data-p="Speaking" onclick="speakingPage()">말하기</button><button data-p="Dashboard" onclick="dashboard()">내 일본어</button><button data-p="Settings" onclick="settingsPage()">설정</button></nav></header><main id="app"></main><script>
 // 항목 형식: '일본어|읽기|한국어' (가나뿐이면 읽기는 비움)
 const RAW={
 wyr:[
@@ -1005,4 +1014,18 @@ function markStudyStart314(){for(const b of $('app').querySelectorAll('button'))
 const studyStartObserver314=new MutationObserver(markStudyStart314);
 studyStartObserver314.observe($('app'),{childList:true,subtree:true,characterData:true});
 markStudyStart314();
+</script><script>
+(()=>{
+ const current='ja';
+ const remember=lang=>{try{localStorage.setItem('studio.activeLang.v1',JSON.stringify(lang));}catch(e){}};
+ remember(current);
+ const prepare=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();};
+ document.querySelectorAll('.studio-nav').forEach(group=>{
+  const select=group.querySelector('select'),home=group.querySelector('a');
+  select.value=current;home.href='/?lang='+current;
+  home.addEventListener('click',()=>{prepare();remember(current);});
+  select.addEventListener('change',()=>{const next=select.value;if(next===current)return;prepare();remember(next);location.assign((next==='ja'?'/yourtake/ja/':'/yourtake/')+'?lang='+next);});
+ });
+ window.addEventListener('pageshow',()=>{remember(current);document.querySelectorAll('.studio-lang-select').forEach(el=>el.value=current);});
+})();
 </script></html>
