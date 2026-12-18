@@ -412,4 +412,53 @@ updatePageStyle();
  });
  window.addEventListener('pageshow',()=>{remember(current);document.querySelectorAll('.studio-lang-select').forEach(el=>el.value=current);});
 })();
-</script></html>
+</script>
+
+<script>
+(()=>{
+ const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const on=()=>get('sw_gtts_on')==='1'&&!!get('sw_gtts_key');
+ const cache=new Map();let player=null,unlocked=false,turn=0;
+ async function cloud(text,lang,rate,voice,fallback){
+  if(!String(text||'').trim())return;
+  const mine=++turn;
+  if(!player)player=new Audio();
+  try{speechSynthesis.cancel()}catch(e){}
+  try{player.pause()}catch(e){}
+  if(!unlocked){try{player.src=SILENT;const p=player.play();if(p&&p.catch)p.catch(()=>{});unlocked=true}catch(e){}}
+  const id=voice+'|'+rate+'|'+text;
+  try{
+   if(!cache.has(id)){
+    const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(get('sw_gtts_key')),{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({input:{text},voice:{languageCode:lang,name:voice},audioConfig:{audioEncoding:'MP3',speakingRate:rate}})
+    });
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const d=await r.json();
+    if(!d.audioContent)throw Error('empty');
+    cache.set(id,'data:audio/mp3;base64,'+d.audioContent);
+   }
+   if(mine!==turn)return;
+   player.src=cache.get(id);
+   await player.play();
+  }catch(e){if(mine===turn)fallback()}
+ }
+ if(typeof jpVoice3==='function'){
+  const device=jpVoice3;
+  jpVoice3=function(t,rate=prefs.rate){
+   if(!on())return device(t,rate);
+   cloud(t,'ja-JP',rate,get('lang:ja:sw_cvoice_ja-JP')||'ja-JP-Neural2-B',()=>device(t,rate));
+   return true;
+  };
+ }else{
+  const device=speak;
+  speak=function(text){
+   if(!on())return device(text);
+   cloud(text,'en-US',prefs.rate,get('sw_cvoice_en-US')||'en-US-Neural2-F',()=>device(text));
+  };
+ }
+})();
+</script> 
+
+</html>
